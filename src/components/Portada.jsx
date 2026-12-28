@@ -1,4 +1,6 @@
+import { servidor } from "../data/jarvis.js";
 import { nombre } from "../data/portafolio.js";
+import Idiomas from "./Idiomas.jsx";
 import Tijera from "./Tijera.jsx";
 
 export default function Portada({ t, idioma, cambiarIdioma }) {
@@ -9,23 +11,7 @@ export default function Portada({ t, idioma, cambiarIdioma }) {
         <a href="#inicio" className="enlace font-display text-xl font-extrabold">
           {nombre}
         </a>
-        <div role="group" aria-label="Idioma / Language" className="flex rounded-full bg-white p-1 sm:order-last">
-          {["es", "en"].map((codigo) => (
-            <button
-              key={codigo}
-              type="button"
-              lang={codigo}
-              aria-pressed={idioma === codigo}
-              aria-label={codigo === "es" ? "Español" : "English"}
-              onClick={() => cambiarIdioma(codigo)}
-              className={`h-11 min-w-11 cursor-pointer rounded-full px-3 font-semibold ${
-                idioma === codigo ? "bg-tinta text-white" : "hover:underline"
-              }`}
-            >
-              {codigo.toUpperCase()}
-            </button>
-          ))}
-        </div>
+        <Idiomas idioma={idioma} cambiarIdioma={cambiarIdioma} className="sm:order-last" />
         <div className="flex w-full gap-6 sm:ml-auto sm:w-auto sm:gap-8">
           <a href="#proyectos" className="enlace">{menu.proyectos}</a>
           <a href="#sobre-mi" className="enlace">{menu.sobreMi}</a>
@@ -44,6 +30,11 @@ export default function Portada({ t, idioma, cambiarIdioma }) {
             <a href="#contacto" className="boton border-2 border-tinta hover:bg-tinta hover:text-white">
               {portada.botonContacto}
             </a>
+            {servidor && (
+              <a href="jarvis/" className="boton border-2 border-tinta hover:bg-tinta hover:text-white">
+                {portada.botonJarvis}
+              </a>
+            )}
           </div>
         </div>
         <Tijera etiqueta={portada.mecanismo} />

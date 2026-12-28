@@ -1,0 +1,19 @@
+// Configuración del servidor de Jarvis en Cloudflare.
+{
+  "name": "jarvis",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // El modelo corre dentro de Cloudflare: no hace falta ninguna clave.
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "CONTADOR", "class_name": "Contador" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Contador"] }],
+  "vars": {
+    // Páginas que pueden usar a Jarvis.
+    "ORIGENES": ["https://parw23.github.io", "http://localhost:5173"],
+    // Cambia el modelo aquí si Cloudflare lo retira. Lista: https://developers.cloudflare.com/workers-ai/models/
+    "MODELO": "@cf/google/gemma-4-26b-a4b-it"
+  }
+}

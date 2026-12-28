@@ -39,6 +39,7 @@ export const textos = {
         "Diseño, simulo y construyo mecanismos: desde un robot para masaje neonatal hasta la dirección de un vehículo de Shell Eco-marathon.",
       boton: "Ver proyectos",
       botonContacto: "Contacto",
+      botonJarvis: "Habla con Jarvis",
       mecanismo: "Mueve el mecanismo de tijera",
     },
     proyectos: {
@@ -131,6 +132,7 @@ export const textos = {
         "I design, simulate and build mechanisms, from a neonatal massage robot to the steering of a Shell Eco-marathon vehicle.",
       boton: "See projects",
       botonContacto: "Contact",
+      botonJarvis: "Talk to Jarvis",
       mecanismo: "Move the scissor mechanism",
     },
     proyectos: {

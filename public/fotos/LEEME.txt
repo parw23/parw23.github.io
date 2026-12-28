@@ -1,0 +1,1 @@
+Guarda aquí las fotos de tus proyectos y escribe su ruta en src/data/portafolio.js, en la parte que dice fotos.

@@ -14,26 +14,33 @@ async function responderMuestra(texto, idioma) {
   return respuestas.find(([patron]) => patron.test(texto))?.[1] ?? respuestaGeneral;
 }
 
-// Devuelve la respuesta de Jarvis. Si falla, el mensaje del error es una clave de textos.errores.
-export async function responder(mensajes, idioma) {
-  if (modoMuestra) return responderMuestra(mensajes.at(-1).content, idioma);
-
+// Si algo falla, el mensaje del error es una clave de textos.errores.
+async function pedir(ruta, opciones) {
   let respuesta;
   let datos;
   try {
-    respuesta = await fetch(servidor, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        idioma,
-        mensajes: mensajes.slice(-MEMORIA).map(({ role, content }) => ({ role, content })),
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
+    respuesta = await fetch(servidor + ruta, { method: "POST", signal: AbortSignal.timeout(45000), ...opciones });
     datos = await respuesta.json();
   } catch {
     throw new Error("conexion");
   }
   if (!respuesta.ok || !datos.texto) throw new Error(datos.error ?? "conexion");
   return datos.texto;
+}
+
+export async function responder(mensajes, idioma) {
+  if (modoMuestra) return responderMuestra(mensajes.at(-1).content, idioma);
+
+  return pedir("", {
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      idioma,
+      mensajes: mensajes.slice(-MEMORIA).map(({ role, content }) => ({ role, content })),
+    }),
+  });
+}
+
+// Pasa a texto una grabación en WAV.
+export function transcribir(audio, idioma) {
+  return pedir(`/voz?idioma=${idioma}`, { headers: { "Content-Type": "audio/wav" }, body: audio });
 }

@@ -4,11 +4,13 @@ import Idiomas from "../components/Idiomas.jsx";
 import { proyectoMencionado, textos } from "../data/jarvis.js";
 import { fotos, nombre, textos as portafolio } from "../data/portafolio.js";
 import { useIdioma } from "../idioma.js";
-import { modoMuestra, responder } from "./cerebro.js";
+import { modoMuestra, responder, transcribir } from "./cerebro.js";
+import { grabar, hayMicrofono } from "./oido.js";
 import Reactor from "./Reactor.jsx";
-import { callar, escuchar, hablar, prepararVoz, puedeEscuchar, puedeHablar } from "./voz.js";
+import { callar, hablar, prepararVoz, puedeHablar } from "./voz.js";
 
 const PORTAFOLIO = "../";
+const puedeEscuchar = hayMicrofono && !modoMuestra;
 
 function Proyecto({ clave, idioma, enlace }) {
   const proyecto = portafolio[idioma].proyectos.lista.find((p) => p.dibujo === clave);
@@ -50,11 +52,12 @@ export default function Jarvis() {
   const [texto, setTexto] = useState("");
   const [error, setError] = useState(null);
   const [leer, setLeer] = useState(false);
-  const oido = useRef(null);
+  const grabacion = useRef(null);
+  const reactor = useRef(null);
   const conversacion = useRef(0); // Cambia al empezar otra: así se ignoran respuestas atrasadas.
   const lista = useRef(null);
   const t = textos[idioma];
-  const ocupado = estado === "pensando" || estado === "escuchando";
+  const ocupado = estado !== "lista" && estado !== "hablando";
 
   useEffect(() => {
     // Deja a la vista el comienzo del último mensaje, aunque la respuesta sea larga.
@@ -64,7 +67,7 @@ export default function Jarvis() {
 
   useEffect(
     () => () => {
-      oido.current?.abort();
+      grabacion.current?.cancelar();
       callar();
     },
     [],
@@ -100,8 +103,8 @@ export default function Jarvis() {
     }
   }
 
-  function tocarReactor() {
-    if (estado === "escuchando") return oido.current.stop();
+  async function tocarReactor() {
+    if (estado === "escuchando") return grabacion.current.terminar();
     if (estado === "hablando") {
       callar();
       return setEstado("lista");
@@ -109,19 +112,31 @@ export default function Jarvis() {
     prepararVoz();
     setLeer(true);
     setError(null);
-    setEstado("escuchando");
+    setEstado("abriendo");
     const actual = conversacion.current;
-    oido.current = escuchar(idioma, setTexto, (dicho, fallo) => {
+    grabacion.current = grabar((nivel) => {
       if (actual !== conversacion.current) return;
-      if (dicho) return enviar(dicho, true);
-      setError(fallo ?? "silencio");
-      setEstado("lista");
+      setEstado((e) => (e === "abriendo" ? "escuchando" : e));
+      // El núcleo crece con la voz, para que se note que sí está oyendo.
+      reactor.current.style.setProperty("--nivel", nivel);
     });
+    try {
+      const audio = await grabacion.current.audio;
+      if (actual !== conversacion.current) return;
+      setEstado("entendiendo");
+      const dicho = await transcribir(audio, idioma);
+      if (actual !== conversacion.current) return;
+      await enviar(dicho, true);
+    } catch (fallo) {
+      if (actual !== conversacion.current) return;
+      setError(fallo.message in t.errores ? fallo.message : "voz");
+      setEstado("lista");
+    }
   }
 
   function detenerTodo() {
     conversacion.current += 1;
-    oido.current?.abort();
+    grabacion.current?.cancelar();
     callar();
     setTexto("");
     setError(null);
@@ -158,9 +173,10 @@ export default function Jarvis() {
       <main className="contenedor grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-x-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:grid-rows-1">
         <section className="flex items-center gap-5 pb-4 md:flex-col md:justify-center md:pb-10 md:text-center">
           <button
+            ref={reactor}
             type="button"
             onClick={tocarReactor}
-            disabled={!puedeEscuchar || estado === "pensando"}
+            disabled={!puedeEscuchar || (ocupado && estado !== "escuchando")}
             aria-label={puedeEscuchar ? t.estados[estado] : t.estados.sinVoz}
             className="w-24 shrink-0 cursor-pointer rounded-full disabled:cursor-default sm:w-36 md:w-[min(24rem,52vh,100%)]"
           >
@@ -220,7 +236,7 @@ export default function Jarvis() {
               id="mensaje"
               value={texto}
               onChange={(evento) => setTexto(evento.target.value)}
-              readOnly={estado === "escuchando"}
+              readOnly={ocupado}
               maxLength={600}
               autoComplete="off"
               aria-label={t.campo}

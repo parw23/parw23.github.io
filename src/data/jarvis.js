@@ -2,7 +2,7 @@
 
 // Dirección de tu servidor en Cloudflare, por ejemplo "https://jarvis.tu-nombre.workers.dev".
 // Mientras esté vacía, Jarvis usa respuestas de muestra y su botón no aparece en el portafolio.
-export const servidor = "";
+export const servidor = "https://parw23-github-io.parwa-alagon.workers.dev";
 
 export const textos = {
   es: {

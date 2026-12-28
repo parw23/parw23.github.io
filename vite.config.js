@@ -7,4 +7,10 @@ export default defineConfig({
   // Rutas relativas: funciona en usuario.github.io y también en usuario.github.io/repositorio
   base: './',
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      // Dos páginas: el portafolio y Jarvis (en /jarvis/).
+      input: ['index.html', 'jarvis/index.html'],
+    },
+  },
 })

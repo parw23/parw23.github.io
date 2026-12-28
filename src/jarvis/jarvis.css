@@ -1,0 +1,44 @@
+/* Movimiento del reactor. Cada estado de Jarvis se nota en el núcleo y los anillos. */
+body {
+  background: var(--color-tinta);
+}
+
+.reactor .marcas {
+  animation: girar 90s linear infinite;
+}
+.reactor .anillo {
+  animation: girar 24s linear infinite reverse;
+}
+.reactor .nucleo,
+.reactor .brillo {
+  animation: latir 4s ease-in-out infinite;
+}
+.reactor[data-estado="escuchando"] :is(.nucleo, .brillo) {
+  animation-duration: 1.1s;
+}
+.reactor[data-estado="pensando"] .bobinas {
+  animation: girar 6s linear infinite;
+}
+.reactor[data-estado="pensando"] .anillo {
+  animation-duration: 1.6s;
+}
+.reactor[data-estado="hablando"] :is(.nucleo, .brillo) {
+  animation-duration: 0.55s;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes latir {
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reactor * {
+    animation: none !important;
+  }
+}

@@ -38,8 +38,8 @@ Después, cada cambio que subas a `main` se publica solo.
 Jarvis es un asistente con voz que vive en `/jarvis/`. Conversa de cualquier tema y muestra los proyectos.
 
 - `src/data/jarvis.js`: sus textos y la dirección de su servidor.
-- `src/jarvis/`: la página y la voz, que usa las funciones del navegador.
-- `servidor/`: el programa que corre en Cloudflare, con el modelo Gemma 4. No necesita ninguna clave.
+- `src/jarvis/`: la página, la grabación del micrófono y la voz de Jarvis, que es la del navegador.
+- `servidor/`: el programa que corre en Cloudflare. Usa Gemma 4 para conversar y Whisper para entender la voz. No necesita ninguna clave.
 
 ### Encenderlo
 

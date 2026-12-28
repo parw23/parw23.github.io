@@ -14,7 +14,8 @@
     // Páginas que pueden usar a Jarvis.
     "ORIGENES": ["https://parw23.github.io", "http://localhost:5173"],
     // Cambia el modelo aquí si Cloudflare lo retira. Lista: https://developers.cloudflare.com/workers-ai/models/
-    "MODELO": "@cf/google/gemma-4-26b-a4b-it"
+    "MODELO": "@cf/google/gemma-4-26b-a4b-it",
+    "MODELO_VOZ": "@cf/openai/whisper-large-v3-turbo"
   },
   // Copia de prueba que Cloudflare crea para cada pull request, con su propio contador.
   "previews": {
@@ -24,7 +25,8 @@
     },
     "vars": {
       "ORIGENES": ["https://parw23.github.io", "http://localhost:5173"],
-      "MODELO": "@cf/google/gemma-4-26b-a4b-it"
+      "MODELO": "@cf/google/gemma-4-26b-a4b-it",
+      "MODELO_VOZ": "@cf/openai/whisper-large-v3-turbo"
     }
   }
 }

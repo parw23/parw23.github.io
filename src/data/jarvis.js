@@ -10,10 +10,12 @@ export const textos = {
     presentacion: "Pregúntame lo que quieras o pídeme que te muestre un proyecto de Parwa.",
     estados: {
       lista: "Toca el reactor para hablar",
-      escuchando: "Te escucho. Toca para terminar",
+      abriendo: "Permite el micrófono…",
+      escuchando: "Te escucho. Haz una pausa o toca para terminar",
+      entendiendo: "Entendiendo lo que dijiste…",
       pensando: "Pensando…",
       hablando: "Toca para que deje de hablar",
-      sinVoz: "Este navegador no reconoce la voz. Escríbeme abajo",
+      sinVoz: "Aquí no puedo escucharte. Escríbeme abajo",
     },
     ejemplos: [
       "Muéstrame el robot de Alberta",
@@ -29,15 +31,17 @@ export const textos = {
     muestra: "Modo de muestra: respuestas escritas de antemano, sin modelo conectado.",
     respuestaMuestra: "Respuesta de muestra",
     respuestaProyecto: ({ nombre, rol, fechas }) => `Este proyecto de Parwa se llama ${nombre}. ${rol}, ${fechas}.`,
-    aviso: "Jarvis es una IA y puede equivocarse. No le escribas datos privados.",
+    aviso:
+      "Jarvis es una IA y puede equivocarse. Lo que escribes o dices se procesa en Cloudflare: no compartas datos privados.",
     errores: {
       microfono: "No tengo permiso para usar el micrófono. Actívalo en tu navegador o escríbeme.",
-      silencio: "No te escuché. Inténtalo otra vez.",
-      voz: "No pude reconocer tu voz. Inténtalo otra vez o escríbeme.",
+      sinMicrofono: "No encontré un micrófono que pueda usar. Conéctalo o escríbeme.",
+      silencio: "No te escuché. Revisa que tu micrófono sea el correcto e inténtalo otra vez.",
+      voz: "No pude procesar tu voz. Inténtalo otra vez o escríbeme.",
       rapido: "Vas muy rápido. Espera un minuto e inténtalo otra vez.",
       limite: "Llegaste al límite de mensajes de hoy. Vuelve mañana.",
       agotado: "Jarvis ya usó todas sus respuestas gratis de hoy. Vuelve mañana.",
-      conexion: "No pude conectarme. Tu mensaje sigue abajo para que lo intentes otra vez.",
+      conexion: "No pude conectarme. Inténtalo otra vez.",
     },
     respuestas: [
       [
@@ -59,10 +63,12 @@ export const textos = {
     presentacion: "Ask me anything, or ask me to show you one of Parwa's projects.",
     estados: {
       lista: "Tap the reactor to talk",
-      escuchando: "Listening. Tap to finish",
+      abriendo: "Allow the microphone…",
+      escuchando: "Listening. Pause or tap to finish",
+      entendiendo: "Working out what you said…",
       pensando: "Thinking…",
       hablando: "Tap to stop me",
-      sinVoz: "This browser can't recognize speech. Type below",
+      sinVoz: "I can't listen here. Type below",
     },
     ejemplos: ["Show me the Alberta robot", "Explain what torque is", "Let's practice a job interview"],
     tu: "You",
@@ -74,15 +80,17 @@ export const textos = {
     muestra: "Sample mode: prewritten replies, no model connected.",
     respuestaMuestra: "Sample reply",
     respuestaProyecto: ({ nombre, rol, fechas }) => `This project by Parwa is called ${nombre}. ${rol}, ${fechas}.`,
-    aviso: "Jarvis is an AI and can make mistakes. Don't share private information.",
+    aviso:
+      "Jarvis is an AI and can make mistakes. What you type or say is processed by Cloudflare: don't share private information.",
     errores: {
       microfono: "I don't have permission to use the microphone. Allow it in your browser, or type.",
-      silencio: "I didn't hear you. Please try again.",
-      voz: "I couldn't recognize your voice. Try again, or type.",
+      sinMicrofono: "I couldn't find a microphone to use. Connect one, or type.",
+      silencio: "I didn't hear you. Check that the right microphone is selected and try again.",
+      voz: "I couldn't process your voice. Try again, or type.",
       rapido: "That was fast. Wait a minute and try again.",
       limite: "You reached today's message limit. Come back tomorrow.",
       agotado: "Jarvis has used all of today's free replies. Come back tomorrow.",
-      conexion: "I couldn't connect. Your message is still below so you can try again.",
+      conexion: "I couldn't connect. Please try again.",
     },
     respuestas: [
       [

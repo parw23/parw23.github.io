@@ -1,7 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
 
 // Cuidan las 10 000 neuronas gratis que Cloudflare da cada día. Con los límites de tamaño
-// de index.js, un mensaje largo gasta unas 40.
+// de index.js, un mensaje largo gasta unas 40 y una grabación de 30 segundos unas 23.
+// Los mensajes y las grabaciones se cuentan por separado.
 const MENSAJES_POR_DIA = 240;
 const POR_VISITANTE_AL_DIA = 40;
 const POR_VISITANTE_AL_MINUTO = 8;

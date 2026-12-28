@@ -1,31 +1,20 @@
-// Voz con las funciones del propio navegador: no usa ninguna cuenta ni clave.
-const Reconocimiento = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+// Lee en voz alta con las voces del propio navegador.
 const sintesis = window.speechSynthesis;
 
-export const puedeEscuchar = Boolean(Reconocimiento);
 export const puedeHablar = Boolean(sintesis);
 
 const REGIONES = { es: ["es-PE", "es-MX", "es-US", "es-419"], en: ["en-GB", "en-US"] };
+const COMUNES = {
+  es: /\b(el|la|los|las|que|de|un|una|en|es|por|para|tu|te)\b/gi,
+  en: /\b(the|a|an|that|of|and|is|to|for|you|your|what|i)\b/gi,
+};
 
-// Escucha una frase. Llama a alCambiar(texto) mientras oye y a alTerminar(texto, error) una sola vez.
-export function escuchar(idioma, alCambiar, alTerminar) {
-  const oido = new Reconocimiento();
-  let texto = "";
-  let error = null;
-  oido.lang = REGIONES[idioma][0];
-  oido.interimResults = true;
-  oido.onresult = (evento) => {
-    texto = Array.from(evento.results, (r) => r[0].transcript).join("");
-    alCambiar(texto);
-  };
-  oido.onerror = (evento) => {
-    if (evento.error === "not-allowed" || evento.error === "service-not-allowed") error = "microfono";
-    else if (evento.error === "no-speech") error = "silencio";
-    else if (evento.error !== "aborted") error = "voz";
-  };
-  oido.onend = () => alTerminar(texto.trim(), error);
-  oido.start();
-  return oido;
+// Jarvis puede contestar en un idioma distinto al de la página, por ejemplo en una entrevista.
+function idiomaDe(texto, idiomaPagina) {
+  const veces = (idioma) => texto.match(COMUNES[idioma])?.length ?? 0;
+  const [es, en] = [veces("es"), veces("en")];
+  if (es === en) return idiomaPagina;
+  return es > en ? "es" : "en";
 }
 
 function elegirVoz(idioma) {
@@ -47,8 +36,9 @@ export function callar() {
 }
 
 // Lee por frases, porque Chrome corta las lecturas largas.
-export function hablar(texto, idioma, alTerminar) {
+export function hablar(texto, idiomaPagina, alTerminar) {
   callar();
+  const idioma = idiomaDe(texto, idiomaPagina);
   const frases = texto.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
   const voz = elegirVoz(idioma);
   frases.forEach((frase, i) => {

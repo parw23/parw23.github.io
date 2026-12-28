@@ -6,6 +6,7 @@ const MAX_MENSAJES = 8;
 const MAX_LETRAS = { user: 600, assistant: 800 };
 const MAX_CUERPO = 40000;
 const MAX_TOKENS = 500;
+const MAX_AUDIO = 44 + 30 * 16000 * 2; // 30 segundos del WAV que graba la página.
 
 // Devuelve los últimos mensajes ya recortados, o null si no tienen la forma correcta.
 function leerMensajes(mensajes) {
@@ -41,8 +42,7 @@ async function conversar(request, env) {
   const mensajes = leerMensajes(datos?.mensajes);
   if (!mensajes) return [400, { error: "conexion" }];
 
-  const contador = env.CONTADOR.get(env.CONTADOR.idFromName("general"));
-  const motivo = await contador.registrar(await identificar(request));
+  const motivo = await contar(request, env, "general");
   if (motivo) return [429, { error: motivo }];
 
   try {
@@ -59,10 +59,59 @@ async function conversar(request, env) {
     if (!texto) throw new Error("El modelo no devolvió texto");
     return [200, { texto }];
   } catch (error) {
-    console.error(error);
-    const sinCupo = /neurons|daily free allocation/i.test(error.message);
-    return [sinCupo ? 429 : 502, { error: sinCupo ? "agotado" : "conexion" }];
+    return explicarFallo(error, "conexion");
   }
+}
+
+// Pasa a texto la grabación de la página. El audio no se guarda.
+async function transcribir(request, env) {
+  if (Number(request.headers.get("Content-Length")) > MAX_AUDIO) return [413, { error: "voz" }];
+  const audio = await request.arrayBuffer();
+  if (audio.byteLength > MAX_AUDIO || !esGrabacion(audio)) return [400, { error: "voz" }];
+
+  const motivo = await contar(request, env, "voz");
+  if (motivo) return [429, { error: motivo }];
+
+  const escuchar = (opciones) =>
+    env.AI.run(env.MODELO_VOZ, {
+      audio: new Uint8Array(audio).toBase64(),
+      vad_filter: true,
+      condition_on_previous_text: false,
+      ...opciones,
+    });
+  try {
+    let resultado = await escuchar();
+    // Con frases muy cortas puede confundir el idioma: se repite con el de la página.
+    if (resultado.text?.trim() && !["es", "en"].includes(resultado.transcription_info?.language)) {
+      resultado = await escuchar({ language: new URL(request.url).searchParams.get("idioma") === "en" ? "en" : "es" });
+    }
+    const texto = resultado.text?.trim().slice(0, MAX_LETRAS.user);
+    return texto ? [200, { texto }] : [422, { error: "silencio" }];
+  } catch (error) {
+    return explicarFallo(error, "voz");
+  }
+}
+
+// El WAV debe ser mono, de 16 bits y 16 kHz: así su tamaño limita cuánto dura.
+function esGrabacion(audio) {
+  if (audio.byteLength <= 44) return false;
+  const wav = new DataView(audio);
+  return (
+    wav.getUint32(0) === 0x52494646 && // "RIFF"
+    wav.getUint16(22, true) === 1 &&
+    wav.getUint32(24, true) === 16000 &&
+    wav.getUint16(34, true) === 16
+  );
+}
+
+async function contar(request, env, tipo) {
+  return env.CONTADOR.get(env.CONTADOR.idFromName(tipo)).registrar(await identificar(request));
+}
+
+function explicarFallo(error, clave) {
+  console.error(error);
+  const sinCupo = /neurons|daily free allocation/i.test(error.message);
+  return [sinCupo ? 429 : 502, { error: sinCupo ? "agotado" : clave }];
 }
 
 export default {
@@ -82,7 +131,8 @@ export default {
     }
     if (request.method !== "POST") return new Response(null, { status: 405, headers: cors });
 
-    const [status, respuesta] = await conversar(request, env);
+    const atender = new URL(request.url).pathname === "/voz" ? transcribir : conversar;
+    const [status, respuesta] = await atender(request, env);
     return Response.json(respuesta, { status, headers: cors });
   },
 };

@@ -45,8 +45,8 @@ Jarvis es un asistente con voz que vive en `/jarvis/`. Conversa de cualquier tem
 
 1. Crea una cuenta gratis en [Cloudflare](https://dash.cloudflare.com/sign-up). No agregues una tarjeta: así nunca te pueden cobrar.
 2. Entra a **Workers & Pages > Create application**, elige **GitHub** y luego el repositorio `parw23.github.io`.
-3. Escribe `jarvis` como nombre del proyecto y `servidor` como **Root directory**. Deja vacío el comando de build y toca **Save and Deploy**.
-4. Abre la dirección que te da, parecida a `https://jarvis.tu-nombre.workers.dev`. Debe decir "Jarvis está encendido."
+3. Escribe `parw23-github-io` como nombre del proyecto y `servidor` como **Root directory**. Deja vacío el comando de build y toca **Save and Deploy**.
+4. Abre la dirección que te da, parecida a `https://parw23-github-io.tu-nombre.workers.dev`. Debe decir "Jarvis está encendido."
 5. Copia esa dirección en `servidor`, dentro de `src/data/jarvis.js`. Al subir el cambio aparece el botón "Habla con Jarvis" en la portada.
 
 ### Límites

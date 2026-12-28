@@ -1,6 +1,6 @@
 // Configuración del servidor de Jarvis en Cloudflare.
 {
-  "name": "jarvis",
+  "name": "parw23-github-io",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
@@ -15,5 +15,16 @@
     "ORIGENES": ["https://parw23.github.io", "http://localhost:5173"],
     // Cambia el modelo aquí si Cloudflare lo retira. Lista: https://developers.cloudflare.com/workers-ai/models/
     "MODELO": "@cf/google/gemma-4-26b-a4b-it"
+  },
+  // Copia de prueba que Cloudflare crea para cada pull request, con su propio contador.
+  "previews": {
+    "ai": { "binding": "AI" },
+    "durable_objects": {
+      "bindings": [{ "name": "CONTADOR", "class_name": "Contador" }]
+    },
+    "vars": {
+      "ORIGENES": ["https://parw23.github.io", "http://localhost:5173"],
+      "MODELO": "@cf/google/gemma-4-26b-a4b-it"
+    }
   }
 }

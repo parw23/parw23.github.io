@@ -3,7 +3,7 @@
 const FRECUENCIA = 16000; // La que usa el modelo de transcripción.
 const MAX_GRABACION = 30000;
 const ESPERA_INICIAL = 10000; // Tiempo para empezar a hablar.
-const PAUSA_FINAL = 2000; // Silencio que indica que ya terminó.
+const PAUSA_FINAL = 2500; // Silencio que indica que ya terminó.
 const VOLUMEN_MINIMO = 0.008;
 
 export const hayMicrofono = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);

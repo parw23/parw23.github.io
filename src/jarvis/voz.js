@@ -49,7 +49,7 @@ export function callar() {
 // Lee por frases, porque Chrome corta las lecturas largas.
 export function hablar(texto, idioma, alTerminar) {
   callar();
-  const frases = texto.match(/[^.!?\n]+[.!?]*/g) ?? [texto];
+  const frases = texto.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
   const voz = elegirVoz(idioma);
   frases.forEach((frase, i) => {
     const lectura = new SpeechSynthesisUtterance(frase.trim());
